@@ -45,7 +45,7 @@ export function UserCard({ user, isFollowing, onToggleFollow, isPending }: UserC
         ))}
       </ul>
       <Link className={css.open} to={`/user/${user.id}`} aria-label={`Open ${user.name} profile`}>
-        <Icon name="icon-arrow-up-right" width={16} height={16} />
+        <Icon name="icon-arrow-up-right" className={css.openIcon} />
       </Link>
     </article>
   );

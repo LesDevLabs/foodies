@@ -7,12 +7,8 @@
 
 .info {
   display: flex;
-  gap: 8px;
+  gap: 16px;
   min-width: 0;
-
-  @media screen and (min-width: 768px) {
-    gap: 16px;
-  }
 }
 
 .avatar {
@@ -64,6 +60,7 @@
   font-size: 14px;
   font-weight: var(--font-weight-bold);
   line-height: 20px;
+  letter-spacing: -0.02em;
   text-transform: uppercase;
   color: var(--color-main);
   cursor: pointer;
@@ -95,10 +92,6 @@
 
   @media screen and (min-width: 768px) {
     display: flex;
-    gap: 8px;
-  }
-
-  @media screen and (min-width: 1440px) {
     gap: 12px;
   }
 }
@@ -141,4 +134,14 @@
 .open:hover {
   background-color: var(--color-main);
   color: var(--color-white);
+}
+
+.openIcon {
+  width: 16px;
+  height: 16px;
+
+  @media screen and (min-width: 768px) {
+    width: 18px;
+    height: 18px;
+  }
 }

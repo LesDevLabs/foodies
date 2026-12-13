@@ -23,13 +23,14 @@
 
 .tab {
   position: relative;
-  padding: 0 0 12px;
+  padding: 0 0 14px;
   border: none;
   background: none;
   font-family: inherit;
-  font-size: 16px;
+  font-size: 18px;
   font-weight: var(--font-weight-extrabold);
   line-height: 24px;
+  letter-spacing: -0.02em;
   text-transform: uppercase;
   white-space: nowrap;
   color: var(--color-gray);
@@ -38,7 +39,6 @@
 
   @media screen and (min-width: 768px) {
     font-size: 20px;
-    padding-bottom: 16px;
   }
 }
 

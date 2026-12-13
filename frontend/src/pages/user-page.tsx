@@ -301,7 +301,12 @@ export default function UserPage() {
             )}
           </div>
           {!isListLoading && !listError && (
-            <ListPagination page={page} totalPages={totalPages} onChange={changePage} />
+            <ListPagination
+              page={page}
+              totalPages={totalPages}
+              onChange={changePage}
+              className={tab.kind === 'recipe' ? css.recipesPagination : undefined}
+            />
           )}
         </div>
       </div>

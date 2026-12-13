@@ -1,24 +1,29 @@
 .empty {
-  max-width: 540px;
+  max-width: 610px;
   margin: 0 auto;
-  padding-block: 60px;
+  padding-block: 48px 60px;
   font-size: 14px;
   line-height: 20px;
   text-align: center;
   color: var(--color-gray);
 
   @media screen and (min-width: 768px) {
-    padding-block: 100px;
+    padding-block: 60px 100px;
     font-size: 16px;
     line-height: 24px;
     color: inherit;
+  }
+
+  /* From the tabs: 80px on mobile, 100px on tablet, 140px on desktop. */
+  @media screen and (min-width: 1440px) {
+    padding-top: 100px;
   }
 }
 
 .recipes {
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: 32px;
 
   @media screen and (min-width: 768px) {
     gap: 40px;
