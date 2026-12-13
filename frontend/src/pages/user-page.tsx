@@ -9,8 +9,7 @@ import { MainTitle, PathInfo, SubTitle } from '../components/ui';
 import { UserInfo } from '../components/user-info';
 import { useAppDispatch, useAppSelector } from '../hooks/redux-hooks';
 import { useProfileList } from '../hooks/use-profile-list';
-import { fetchCurrentUser } from '../redux/auth/auth-operations';
-import { selectAuthToken, selectAuthUser } from '../redux/auth/auth-selectors';
+import { selectAuthUser } from '../redux/auth/auth-selectors';
 import {
   fetchProfile,
   followUser,
@@ -34,6 +33,7 @@ import css from './user-page.module.css';
 
 const OBJECT_ID = /^[a-f0-9]{24}$/i;
 const PROFILE_TOAST_ID = 'profile-error';
+const LIST_ERROR_TEXT = 'Failed to load the list. Please try again later.';
 
 const SUBTITLE =
   'Reveal your culinary art, share your favorite recipe and create gastronomic masterpieces with us.';
@@ -45,7 +45,6 @@ export default function UserPage() {
   const [searchParams, setSearchParams] = useSearchParams();
 
   const authUser = useAppSelector(selectAuthUser);
-  const token = useAppSelector(selectAuthToken);
   const profile = useAppSelector(selectProfile);
   const isProfileLoading = useAppSelector(selectProfileLoading);
   const isAvatarUploading = useAppSelector(selectAvatarUploading);
@@ -72,17 +71,6 @@ export default function UserPage() {
   });
   const { isLoading: isListLoading, hasError: hasListError, totalPages, reload, updateUser } = list;
   const itemCount = tab.kind === 'recipe' ? list.recipes.length : list.users.length;
-
-  // After a reload the auth user is gone (only the token persists): load it first.
-  useEffect(() => {
-    if (authUser || !token) return;
-    dispatch(fetchCurrentUser())
-      .unwrap()
-      .catch((error: ProfileError) => {
-        toast.error(error.message, { id: PROFILE_TOAST_ID });
-        navigate('/', { replace: true });
-      });
-  }, [authUser, token, dispatch, navigate]);
 
   // The backend only accepts 24-char hex ids: anything else is an unknown user.
   useEffect(() => {
@@ -157,7 +145,7 @@ export default function UserPage() {
   };
 
   const handleToggleFollow = async (card: FollowListItem) => {
-    if (!profile) return;
+    if (!profile || isFollowPending) return;
     const isOwnCard = card.id === authUserId;
     const targetId = isOwnCard ? profile.id : card.id;
     const { isFollowing } = getFollowState(card);
@@ -254,7 +242,7 @@ export default function UserPage() {
               <ListItems
                 variant="recipe"
                 recipes={list.recipes}
-                emptyText={tab.emptyText}
+                emptyText={hasListError ? LIST_ERROR_TEXT : tab.emptyText}
                 onDelete={isOwn ? handleDelete : undefined}
                 pendingId={pendingId}
               />
@@ -262,7 +250,7 @@ export default function UserPage() {
               <ListItems
                 variant="user"
                 users={list.users}
-                emptyText={tab.emptyText}
+                emptyText={hasListError ? LIST_ERROR_TEXT : tab.emptyText}
                 getFollowState={getFollowState}
                 onToggleFollow={handleToggleFollow}
                 pendingId={pendingId}

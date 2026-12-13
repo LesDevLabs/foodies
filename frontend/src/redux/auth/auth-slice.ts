@@ -94,8 +94,9 @@ const authSlice = createSlice({
         if (state.token !== null) state.user = action.payload;
       })
       .addCase(fetchCurrentUser.rejected, (state, action) => {
-        // The stored token is expired or revoked: end the session.
+        // 401: the token is dead, end the session. Otherwise keep it so the next reload retries.
         if (action.payload?.status === 401) clearSession(state);
+        else state.isLoggedIn = false;
       })
       .addCase(updateAvatar.fulfilled, (state, action) => {
         if (state.user) state.user.avatar = action.payload.avatar;

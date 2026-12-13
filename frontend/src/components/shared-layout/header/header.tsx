@@ -42,11 +42,7 @@ const Header = ({ variant = 'light', isAuthenticated, user }: HeaderProps) => {
         </div>
 
         <div className={css.rightGroup}>
-          {isAuthenticated && user ? (
-            <UserBar user={user} />
-          ) : (
-            <AuthBar />
-          )}
+          {isAuthenticated && user ? <UserBar user={user} /> : !isAuthenticated && <AuthBar />}
 
           {isAuthenticated && (
             <button
