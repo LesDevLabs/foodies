@@ -10,7 +10,7 @@ import { UserInfo } from '../components/user-info';
 import { useAppDispatch, useAppSelector } from '../hooks/redux-hooks';
 import { useProfileList } from '../hooks/use-profile-list';
 import { fetchCurrentUser } from '../redux/auth/auth-operations';
-import { selectAuthToken, selectAuthUser } from '../redux/auth/auth-selectors';
+import { selectAuthRefreshFailed, selectAuthUser } from '../redux/auth/auth-selectors';
 import {
   fetchProfile,
   followUser,
@@ -45,7 +45,7 @@ export default function UserPage() {
   const [searchParams, setSearchParams] = useSearchParams();
 
   const authUser = useAppSelector(selectAuthUser);
-  const token = useAppSelector(selectAuthToken);
+  const isAuthRefreshFailed = useAppSelector(selectAuthRefreshFailed);
   const profile = useAppSelector(selectProfile);
   const isProfileLoading = useAppSelector(selectProfileLoading);
   const isAvatarUploading = useAppSelector(selectAvatarUploading);
@@ -72,17 +72,6 @@ export default function UserPage() {
   });
   const { isLoading: isListLoading, hasError: hasListError, totalPages, reload, updateUser } = list;
   const itemCount = tab.kind === 'recipe' ? list.recipes.length : list.users.length;
-
-  // After a reload the auth user is gone (only the token persists): load it first.
-  useEffect(() => {
-    if (authUser || !token) return;
-    dispatch(fetchCurrentUser())
-      .unwrap()
-      .catch((error: ProfileError) => {
-        toast.error(error.message, { id: PROFILE_TOAST_ID });
-        navigate('/', { replace: true });
-      });
-  }, [authUser, token, dispatch, navigate]);
 
   // The backend only accepts 24-char hex ids: anything else is an unknown user.
   useEffect(() => {
@@ -191,6 +180,24 @@ export default function UserPage() {
       .unwrap()
       .catch((message: string) => toast.error(message));
   };
+
+  // App loads the user behind a stored token; a non-401 failure leaves it missing.
+  if (!authUser && isAuthRefreshFailed) {
+    return (
+      <section className={`container ${css.page}`}>
+        <div className={css.error} role="alert">
+          <p>Failed to load your account. Please try again.</p>
+          <button
+            type="button"
+            className={css.mainButton}
+            onClick={() => dispatch(fetchCurrentUser())}
+          >
+            Try again
+          </button>
+        </div>
+      </section>
+    );
+  }
 
   if (loadError?.id === id && !profile) {
     return (

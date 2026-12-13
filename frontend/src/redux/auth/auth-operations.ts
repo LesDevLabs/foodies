@@ -6,6 +6,7 @@ import { AuthResponse, AuthUser, LoginPayload, RegisterPayload } from '../../typ
 import { extractApiErrorMessage } from '../../utils/error-message';
 import { tokenStorage } from '../../utils/token-storage';
 import type { ProfileError } from '../profile/profile-operations';
+import type { RootState } from '../store';
 
 export const registerUser = createAsyncThunk<
   AuthResponse,
@@ -43,7 +44,11 @@ export const logoutUser = createAsyncThunk<void, void>('auth/logout', async () =
   }
 });
 
-export const fetchCurrentUser = createAsyncThunk<AuthUser, void, { rejectValue: ProfileError }>(
+export const fetchCurrentUser = createAsyncThunk<
+  AuthUser,
+  void,
+  { rejectValue: ProfileError; state: RootState }
+>(
   'auth/fetchCurrentUser',
   async (_, { rejectWithValue }) => {
     try {
@@ -55,5 +60,12 @@ export const fetchCurrentUser = createAsyncThunk<AuthUser, void, { rejectValue: 
         status: axios.isAxiosError(error) ? error.response?.status : undefined,
       });
     }
+  },
+  {
+    // Runs only with a stored token, and never twice at once.
+    condition: (_, { getState }) => {
+      const { token, isRefreshing } = getState().auth;
+      return Boolean(token) && !isRefreshing;
+    },
   },
 );

@@ -9,6 +9,10 @@ export interface AuthState {
   token: string | null;
   isLoggedIn: boolean;
   isLoading: boolean;
+  /** True while the user behind a stored token is being loaded. */
+  isRefreshing: boolean;
+  /** Loading that user failed for a reason other than an invalid token. */
+  refreshFailed: boolean;
   error: string | null;
 }
 
@@ -19,6 +23,8 @@ const initialState: AuthState = {
   token: initialToken,
   isLoggedIn: Boolean(initialToken),
   isLoading: false,
+  isRefreshing: false,
+  refreshFailed: false,
   error: null,
 };
 
@@ -27,6 +33,8 @@ function clearSession(state: AuthState) {
   state.token = null;
   state.isLoggedIn = false;
   state.isLoading = false;
+  state.isRefreshing = false;
+  state.refreshFailed = false;
   state.error = null;
   tokenStorage.clear();
 }
@@ -89,13 +97,20 @@ const authSlice = createSlice({
         state.isLoading = false;
         state.error = null;
       })
+      .addCase(fetchCurrentUser.pending, (state) => {
+        state.isRefreshing = true;
+        state.refreshFailed = false;
+      })
       .addCase(fetchCurrentUser.fulfilled, (state, action) => {
+        state.isRefreshing = false;
         // A late response after logout must not sign the user back in.
         if (state.token !== null) state.user = action.payload;
       })
       .addCase(fetchCurrentUser.rejected, (state, action) => {
+        state.isRefreshing = false;
         // The stored token is expired or revoked: end the session.
         if (action.payload?.status === 401) clearSession(state);
+        else state.refreshFailed = true;
       })
       .addCase(updateAvatar.fulfilled, (state, action) => {
         if (state.user) state.user.avatar = action.payload.avatar;
