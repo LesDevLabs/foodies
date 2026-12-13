@@ -3,7 +3,6 @@ import { followApi } from '../services/follow.api';
 import { profileRecipesApi } from '../services/profile-recipes.api';
 import type { RecipeItem } from '../types/api.types';
 import type { FollowListItem } from '../types/user.types';
-import { extractApiErrorMessage } from '../utils/error-message';
 import type { ProfileTab } from '../utils/profile-tabs';
 
 interface ListData {
@@ -13,6 +12,7 @@ interface ListData {
 }
 
 const EMPTY: ListData = { recipes: [], users: [], totalPages: 0 };
+const LIST_ERROR_TEXT = 'Failed to load the list. Please try again later.';
 
 interface UseProfileListParams {
   userId: string;
@@ -74,13 +74,9 @@ export function useProfileList({ userId, tab, page, isOwn, enabled }: UseProfile
       .then((data) => {
         if (!ignore) setLoaded({ key: currentKey, data, errorMessage: null });
       })
-      .catch((error: unknown) => {
+      .catch(() => {
         if (ignore) return;
-        setLoaded({
-          key: currentKey,
-          data: EMPTY,
-          errorMessage: extractApiErrorMessage(error, 'Failed to load the list'),
-        });
+        setLoaded({ key: currentKey, data: EMPTY, errorMessage: LIST_ERROR_TEXT });
       });
     return () => {
       ignore = true;
