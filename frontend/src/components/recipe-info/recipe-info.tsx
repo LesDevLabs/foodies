@@ -24,21 +24,33 @@ const RecipeInfo = ({ id }: RecipeInfoProps) => {
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
+    let ignore = false;
+
     const fetchRecipe = async () => {
       setIsLoading(true);
       try {
         const data = await catalogApi.getRecipeById(id);
-        setRecipe(data);
+        if (!ignore) {
+          setRecipe(data);
+        }
       } catch {
-        setRecipe(null);
-        toast.error('Failed to load recipe');
+        if (!ignore) {
+          setRecipe(null);
+          toast.error('Failed to load recipe');
+        }
       } finally {
-        setIsLoading(false);
+        if (!ignore) {
+          setIsLoading(false);
+        }
       }
     };
 
     fetchRecipe();
-  }, [id]);
+
+    return () => {
+      ignore = true;
+    };
+  }, [id, isLoggedIn]);
 
   const handleAuthorClick = (authorId: string) => {
     if (!isLoggedIn) {

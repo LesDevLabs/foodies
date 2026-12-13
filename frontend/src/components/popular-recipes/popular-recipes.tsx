@@ -14,17 +14,27 @@ const PopularRecipes = () => {
   const [recipes, setRecipes] = useState<RecipeItem[]>([]);
 
   useEffect(() => {
+    let ignore = false;
+
     const fetchPopular = async () => {
       try {
         const data = await catalogApi.getPopularRecipes(4);
-        setRecipes(data);
+        if (!ignore) {
+          setRecipes(data);
+        }
       } catch {
-        toast.error('Failed to load popular recipes');
+        if (!ignore) {
+          toast.error('Failed to load popular recipes');
+        }
       }
     };
 
     fetchPopular();
-  }, []);
+
+    return () => {
+      ignore = true;
+    };
+  }, [isLoggedIn]);
 
   const handleAuthorClick = (authorId: string) => {
     if (!isLoggedIn) {
