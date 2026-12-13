@@ -70,7 +70,13 @@ export default function UserPage() {
     // Wait for this user's profile, so an unknown id gives one error, not two.
     enabled: Boolean(authUserId) && profile?.id === id,
   });
-  const { isLoading: isListLoading, hasError: hasListError, totalPages, reload, updateUser } = list;
+  const {
+    isLoading: isListLoading,
+    errorMessage: listError,
+    totalPages,
+    reload,
+    updateUser,
+  } = list;
   const itemCount = tab.kind === 'recipe' ? list.recipes.length : list.users.length;
 
   // The backend only accepts 24-char hex ids: anything else is an unknown user.
@@ -103,13 +109,13 @@ export default function UserPage() {
   // Deleting the last item on a page, or a too-high ?page=, steps back. It runs only on a
   // list loaded for the current tab and page, so stale data never moves the URL.
   useEffect(() => {
-    if (isListLoading || hasListError) return;
+    if (isListLoading || listError) return;
     if (totalPages > 0 && page > totalPages) {
       setSearchParams({ tab: tab.id, page: String(totalPages) }, { replace: true });
     } else if (itemCount === 0 && page > 1) {
       setSearchParams({ tab: tab.id, page: String(page - 1) }, { replace: true });
     }
-  }, [isListLoading, hasListError, totalPages, page, itemCount, tab.id, setSearchParams]);
+  }, [isListLoading, listError, totalPages, page, itemCount, tab.id, setSearchParams]);
 
   const retryProfile = () => {
     setLoadError(null);
@@ -257,6 +263,13 @@ export default function UserPage() {
           <div className={css.list}>
             {isListLoading ? (
               <Loader label="Loading list..." className={css.listLoader} />
+            ) : listError ? (
+              <div className={css.error} role="alert">
+                <p>{listError}</p>
+                <button type="button" className={css.mainButton} onClick={reload}>
+                  Try again
+                </button>
+              </div>
             ) : tab.kind === 'recipe' ? (
               <ListItems
                 variant="recipe"
@@ -276,7 +289,7 @@ export default function UserPage() {
               />
             )}
           </div>
-          {!isListLoading && (
+          {!isListLoading && !listError && (
             <ListPagination page={page} totalPages={totalPages} onChange={changePage} />
           )}
         </div>

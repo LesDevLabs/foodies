@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useState } from 'react';
-import toast from 'react-hot-toast';
 import { followApi } from '../services/follow.api';
 import { profileRecipesApi } from '../services/profile-recipes.api';
 import type { RecipeItem } from '../types/api.types';
@@ -57,10 +56,11 @@ interface LoadedList {
   /** Key of the request this data belongs to; null before the first load. */
   key: string | null;
   data: ListData;
-  hasError: boolean;
+  /** Set when the request failed; shown in place of the list. */
+  errorMessage: string | null;
 }
 
-const INITIAL: LoadedList = { key: null, data: EMPTY, hasError: false };
+const INITIAL: LoadedList = { key: null, data: EMPTY, errorMessage: null };
 
 export function useProfileList({ userId, tab, page, isOwn, enabled }: UseProfileListParams) {
   const [loaded, setLoaded] = useState<LoadedList>(INITIAL);
@@ -72,12 +72,15 @@ export function useProfileList({ userId, tab, page, isOwn, enabled }: UseProfile
     let ignore = false;
     loadList({ userId, tab, page, isOwn })
       .then((data) => {
-        if (!ignore) setLoaded({ key: currentKey, data, hasError: false });
+        if (!ignore) setLoaded({ key: currentKey, data, errorMessage: null });
       })
       .catch((error: unknown) => {
         if (ignore) return;
-        setLoaded({ key: currentKey, data: EMPTY, hasError: true });
-        toast.error(extractApiErrorMessage(error, 'Failed to load the list'));
+        setLoaded({
+          key: currentKey,
+          data: EMPTY,
+          errorMessage: extractApiErrorMessage(error, 'Failed to load the list'),
+        });
       });
     return () => {
       ignore = true;
@@ -103,7 +106,7 @@ export function useProfileList({ userId, tab, page, isOwn, enabled }: UseProfile
   return {
     ...data,
     isLoading: !isCurrent,
-    hasError: isCurrent && loaded.hasError,
+    errorMessage: isCurrent ? loaded.errorMessage : null,
     reload,
     updateUser,
   };
