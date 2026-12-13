@@ -89,19 +89,20 @@ export default function UserPage() {
   useEffect(() => {
     if (!authUserId || !isValidId) return;
     let ignore = false;
-    dispatch(fetchProfile({ id, isOwn }))
-      .unwrap()
-      .catch((error: ProfileError) => {
-        if (ignore) return;
-        if (error.status === 400 || error.status === 404) {
-          toast.error(error.message, { id: PROFILE_TOAST_ID });
-          navigate('/', { replace: true });
-        } else {
-          setLoadError({ id, message: error.message });
-        }
-      });
+    const request = dispatch(fetchProfile({ id, isOwn }));
+    request.unwrap().catch((error: ProfileError) => {
+      if (ignore) return;
+      if (error.status === 400 || error.status === 404) {
+        toast.error(error.message, { id: PROFILE_TOAST_ID });
+        navigate('/', { replace: true });
+      } else {
+        setLoadError({ id, message: error.message });
+      }
+    });
     return () => {
       ignore = true;
+      // Cancels the HTTP request too: StrictMode remounts and fast id changes leave none behind.
+      request.abort();
       dispatch(resetProfile());
     };
   }, [authUserId, id, isValidId, isOwn, attempt, dispatch, navigate]);

@@ -31,19 +31,19 @@ const toUserProfile = ({
 });
 
 export interface UsersApi {
-  getCurrent(): Promise<UserProfile>;
-  getById(id: string): Promise<UserProfile>;
+  getCurrent(signal?: AbortSignal): Promise<UserProfile>;
+  getById(id: string, signal?: AbortSignal): Promise<UserProfile>;
   updateAvatar(file: File): Promise<{ avatar: string }>;
 }
 
 export const usersApi: UsersApi = {
-  async getCurrent() {
-    const { data } = await apiClient.get<UserProfileResponse>('/users/current');
+  async getCurrent(signal) {
+    const { data } = await apiClient.get<UserProfileResponse>('/users/current', { signal });
     return toUserProfile(data);
   },
 
-  async getById(id) {
-    const { data } = await apiClient.get<UserProfileResponse>(`/users/${id}`);
+  async getById(id, signal) {
+    const { data } = await apiClient.get<UserProfileResponse>(`/users/${id}`, { signal });
     return toUserProfile(data);
   },
 

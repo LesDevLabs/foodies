@@ -14,9 +14,9 @@ export const fetchProfile = createAsyncThunk<
   UserProfile,
   { id: string; isOwn: boolean },
   { rejectValue: ProfileError }
->('profile/fetch', async ({ id, isOwn }, { rejectWithValue }) => {
+>('profile/fetch', async ({ id, isOwn }, { rejectWithValue, signal }) => {
   try {
-    return isOwn ? await usersApi.getCurrent() : await usersApi.getById(id);
+    return isOwn ? await usersApi.getCurrent(signal) : await usersApi.getById(id, signal);
   } catch (error) {
     return rejectWithValue({
       message: extractApiErrorMessage(error, 'Failed to load profile'),
