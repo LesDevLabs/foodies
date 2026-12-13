@@ -20,7 +20,7 @@ import {
 } from '../redux/profile/profile-operations';
 import {
   selectAvatarUploading,
-  selectFollowPending,
+  selectFollowPendingIds,
   selectProfile,
   selectProfileLoading,
 } from '../redux/profile/profile-selectors';
@@ -49,8 +49,8 @@ export default function UserPage() {
   const profile = useAppSelector(selectProfile);
   const isProfileLoading = useAppSelector(selectProfileLoading);
   const isAvatarUploading = useAppSelector(selectAvatarUploading);
-  const isFollowPending = useAppSelector(selectFollowPending);
-  const [pendingId, setPendingId] = useState<string | null>(null);
+  const followPendingIds = useAppSelector(selectFollowPendingIds);
+  const [deletingIds, setDeletingIds] = useState<string[]>([]);
   // A load error that does not redirect (5xx, network); shown with a retry button.
   const [loadError, setLoadError] = useState<{ id: string; message: string } | null>(null);
   const [attempt, setAttempt] = useState(0);
@@ -125,9 +125,12 @@ export default function UserPage() {
   const changeTab = (tabId: string) => setSearchParams({ tab: tabId, page: '1' });
   const changePage = (nextPage: number) => setSearchParams({ tab: tab.id, page: String(nextPage) });
 
+  const isDeleting = (recipeId: string) => deletingIds.includes(recipeId);
+
   const handleDelete = async (recipeId: string) => {
+    if (isDeleting(recipeId)) return;
     const isFavorites = tab.id === 'favorites';
-    setPendingId(recipeId);
+    setDeletingIds((ids) => [...ids, recipeId]);
     try {
       if (isFavorites) {
         await profileRecipesApi.removeFavorite(recipeId);
@@ -139,7 +142,7 @@ export default function UserPage() {
     } catch (error) {
       toast.error(extractApiErrorMessage(error, 'Failed to delete the recipe'));
     } finally {
-      setPendingId(null);
+      setDeletingIds((ids) => ids.filter((pendingId) => pendingId !== recipeId));
     }
   };
 
@@ -151,14 +154,21 @@ export default function UserPage() {
     return { isFollowing: card.isFollowing, canToggle: true };
   };
 
+  const isFollowPending = (userId: string) => followPendingIds.includes(userId);
+
+  // The own card on another user's Followers tab follows or unfollows the profile owner.
+  const getFollowTarget = (cardId: string) =>
+    cardId === authUserId && profile ? profile.id : cardId;
+
+  const isCardPending = (cardId: string) => isFollowPending(getFollowTarget(cardId));
+
   const handleToggleFollow = async (card: FollowListItem) => {
     if (!profile) return;
     const isOwnCard = card.id === authUserId;
-    const targetId = isOwnCard ? profile.id : card.id;
+    const targetId = getFollowTarget(card.id);
+    if (isFollowPending(targetId)) return;
     const { isFollowing } = getFollowState(card);
-    setPendingId(card.id);
     const result = await dispatch(isFollowing ? unfollowUser(targetId) : followUser(targetId));
-    setPendingId(null);
     if (followUser.rejected.match(result) || unfollowUser.rejected.match(result)) {
       toast.error(result.payload ?? 'Request failed');
       return;
@@ -171,7 +181,7 @@ export default function UserPage() {
   };
 
   const handleHeaderFollow = async () => {
-    if (!profile) return;
+    if (!profile || isFollowPending(profile.id)) return;
     const action = profile.isFollowing ? unfollowUser(profile.id) : followUser(profile.id);
     const result = await dispatch(action);
     if (followUser.rejected.match(result) || unfollowUser.rejected.match(result)) {
@@ -251,7 +261,7 @@ export default function UserPage() {
               type="button"
               className={css.mainButton}
               onClick={handleHeaderFollow}
-              disabled={isFollowPending}
+              disabled={isFollowPending(profile.id)}
             >
               {profile.isFollowing ? 'Unfollow' : 'Follow'}
             </button>
@@ -276,7 +286,7 @@ export default function UserPage() {
                 recipes={list.recipes}
                 emptyText={tab.emptyText}
                 onDelete={isOwn ? handleDelete : undefined}
-                pendingId={pendingId}
+                isPending={isDeleting}
               />
             ) : (
               <ListItems
@@ -285,7 +295,7 @@ export default function UserPage() {
                 emptyText={tab.emptyText}
                 getFollowState={getFollowState}
                 onToggleFollow={handleToggleFollow}
-                pendingId={pendingId}
+                isPending={isCardPending}
               />
             )}
           </div>

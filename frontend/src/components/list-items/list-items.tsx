@@ -16,7 +16,8 @@ type ListItemsProps =
       recipes: RecipeItem[];
       emptyText: string;
       onDelete?: (id: string) => void;
-      pendingId?: string | null;
+      /** True while a request for this item is in flight. */
+      isPending: (id: string) => boolean;
     }
   | {
       variant: 'user';
@@ -24,7 +25,7 @@ type ListItemsProps =
       emptyText: string;
       getFollowState: (user: FollowListItem) => { isFollowing: boolean; canToggle: boolean };
       onToggleFollow: (user: FollowListItem) => void;
-      pendingId?: string | null;
+      isPending: (id: string) => boolean;
     };
 
 export function ListItems(props: ListItemsProps) {
@@ -42,7 +43,7 @@ export function ListItems(props: ListItemsProps) {
             <RecipePreview
               recipe={recipe}
               onDelete={props.onDelete}
-              isDeleting={props.pendingId === recipe.id}
+              isDeleting={props.isPending(recipe.id)}
             />
           </li>
         ))}
@@ -60,7 +61,7 @@ export function ListItems(props: ListItemsProps) {
               user={user}
               isFollowing={isFollowing}
               onToggleFollow={canToggle ? props.onToggleFollow : undefined}
-              isPending={props.pendingId === user.id}
+              isPending={props.isPending(user.id)}
             />
           </li>
         );

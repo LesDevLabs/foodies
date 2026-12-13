@@ -8,7 +8,8 @@ export interface ProfileState {
   error: string | null;
   currentRequestId: string | null;
   isAvatarUploading: boolean;
-  isFollowPending: boolean;
+  /** Ids of users with a follow or unfollow request in flight. */
+  followPendingIds: string[];
 }
 
 const initialState: ProfileState = {
@@ -17,7 +18,7 @@ const initialState: ProfileState = {
   error: null,
   currentRequestId: null,
   isAvatarUploading: false,
-  isFollowPending: false,
+  followPendingIds: [],
 };
 
 function applyFollowChange(state: ProfileState, id: string, delta: 1 | -1) {
@@ -29,6 +30,14 @@ function applyFollowChange(state: ProfileState, id: string, delta: 1 | -1) {
   } else if (user.counts.following !== undefined) {
     user.counts.following = Math.max(0, user.counts.following + delta);
   }
+}
+
+function startFollowRequest(state: ProfileState, id: string) {
+  if (!state.followPendingIds.includes(id)) state.followPendingIds.push(id);
+}
+
+function endFollowRequest(state: ProfileState, id: string) {
+  state.followPendingIds = state.followPendingIds.filter((pendingId) => pendingId !== id);
 }
 
 const profileSlice = createSlice({
@@ -75,25 +84,25 @@ const profileSlice = createSlice({
       .addCase(updateAvatar.rejected, (state) => {
         state.isAvatarUploading = false;
       })
-      .addCase(followUser.pending, (state) => {
-        state.isFollowPending = true;
+      .addCase(followUser.pending, (state, action) => {
+        startFollowRequest(state, action.meta.arg);
       })
       .addCase(followUser.fulfilled, (state, action) => {
-        state.isFollowPending = false;
+        endFollowRequest(state, action.meta.arg);
         applyFollowChange(state, action.payload, 1);
       })
-      .addCase(followUser.rejected, (state) => {
-        state.isFollowPending = false;
+      .addCase(followUser.rejected, (state, action) => {
+        endFollowRequest(state, action.meta.arg);
       })
-      .addCase(unfollowUser.pending, (state) => {
-        state.isFollowPending = true;
+      .addCase(unfollowUser.pending, (state, action) => {
+        startFollowRequest(state, action.meta.arg);
       })
       .addCase(unfollowUser.fulfilled, (state, action) => {
-        state.isFollowPending = false;
+        endFollowRequest(state, action.meta.arg);
         applyFollowChange(state, action.payload, -1);
       })
-      .addCase(unfollowUser.rejected, (state) => {
-        state.isFollowPending = false;
+      .addCase(unfollowUser.rejected, (state, action) => {
+        endFollowRequest(state, action.meta.arg);
       });
   },
 });
