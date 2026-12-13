@@ -31,6 +31,9 @@
   font-weight: var(--font-weight-extrabold);
   line-height: 24px;
   text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 
   @media screen and (min-width: 768px) {
     font-size: 20px;
@@ -44,16 +47,23 @@
   overflow: hidden;
   font-size: 14px;
   line-height: 20px;
+  color: var(--color-gray);
 
   @media screen and (min-width: 768px) {
     font-size: 16px;
     line-height: 24px;
+    color: inherit;
   }
 }
 
 .actions {
   display: flex;
   gap: 4px;
+
+  /* With the card gap this gives 32px between the text and the buttons. */
+  @media screen and (min-width: 768px) {
+    margin-left: 16px;
+  }
 }
 
 .iconButton {

@@ -33,7 +33,7 @@ export function UserCard({ user, isFollowing, onToggleFollow, isPending }: UserC
       </div>
       <ul className={css.thumbs}>
         {user.latestRecipes.slice(0, 4).map((recipe) => (
-          <li key={recipe.id}>
+          <li key={recipe.id} className={css.thumbItem}>
             <Link to={`/recipe/${recipe.id}`}>
               {recipe.thumb ? (
                 <img className={css.thumb} src={recipe.thumb} alt={recipe.title} loading="lazy" />
