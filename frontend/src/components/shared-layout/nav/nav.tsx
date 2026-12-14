@@ -1,7 +1,7 @@
 import clsx from 'clsx';
 import css from './nav.module.css';
 import { NavLink } from 'react-router-dom';
-import { useAddRecipeGuard } from '../../../hooks/use-add-recipe-guard';
+import { useAddRecipeGuard } from '@/hooks/use-add-recipe-guard';
 
 interface NavProps {
   variant?: 'dark' | 'light';

@@ -2,7 +2,7 @@ import clsx from 'clsx';
 import css from './hero.module.css';
 import { Link } from 'react-router-dom';
 import { MainTitle, SubTitle } from '../ui';
-import { useAddRecipeGuard } from '../../hooks/use-add-recipe-guard';
+import { useAddRecipeGuard } from '@/hooks/use-add-recipe-guard';
 
 const Hero = () => {
   const handleAddRecipeClick = useAddRecipeGuard();
