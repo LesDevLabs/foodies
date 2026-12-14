@@ -1,3 +1,4 @@
+import clsx from 'clsx';
 import { Link } from 'react-router-dom';
 import { RecipeItem } from '../../types/api.types';
 import { Icon } from '../icon/icon';
@@ -50,7 +51,7 @@ const RecipeCard = ({
               name="icon-heart"
               width={18}
               height={18}
-              className={isFavorite ? css.favoriteIcon : undefined}
+              className={clsx(css.heartIcon, isFavorite && css.favoriteIcon)}
             />
           </button>
 

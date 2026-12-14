@@ -20,9 +20,7 @@
   font-weight: 700;
   line-height: 1.5;
   text-transform: uppercase;
-  transition:
-    border-color 0.2s ease,
-    opacity 0.2s ease;
+  transition: opacity 0.2s ease;
 }
 
 .link:hover {

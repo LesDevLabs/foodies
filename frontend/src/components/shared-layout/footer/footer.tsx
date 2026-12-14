@@ -6,10 +6,11 @@ import css from './footer.module.css';
 import { Icon } from '../../icon/icon.tsx';
 
 const Footer = () => {
+  const curYear = new Date().getFullYear();
   return (
     <footer className={css.footer}>
       <div className={clsx('container', css.topRow)}>
-        <Logo variant="dark" />
+        <Logo variant="dark" onClick={() => window.scrollTo({ top: 0, behavior: 'instant' })} />
         <ul className={css.networkList}>
           <li>
             <Link
@@ -49,7 +50,7 @@ const Footer = () => {
       <div className={css.divider} />
 
       <div className="container">
-        <p className={css.copyright}>@2024, Foodies. All rights reserved</p>
+        <p className={css.copyright}>@2026{curYear > 2026 ? `-${curYear}` : ''}, Foodies. All rights reserved</p>
       </div>
     </footer>
   );

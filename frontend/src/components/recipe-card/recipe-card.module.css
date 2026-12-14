@@ -157,6 +157,11 @@
   border-color: var(--color-main);
 }
 
+/* icon-heart in the sprite has no fill of its own, so it takes this one. */
+.heartIcon {
+  fill: none;
+}
+
 .favoriteIcon {
   fill: currentColor;
 }

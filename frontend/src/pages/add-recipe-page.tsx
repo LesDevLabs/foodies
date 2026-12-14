@@ -16,6 +16,8 @@ import {
 import { MainTitle, PageHeader, PathInfo, SubTitle } from '../components/ui';
 import { Loader } from '../components/loader';
 import AddRecipeForm from '../components/add-recipe-form/add-recipe-form.tsx';
+import clsx from 'clsx';
+import css from './add-recipe-page.module.css';
 
 export default function AddRecipePage() {
   const dispatch = useAppDispatch();
@@ -41,7 +43,7 @@ export default function AddRecipePage() {
   }, [error]);
 
   return (
-    <section className="container">
+    <section className={clsx('container', css.page)}>
       <PathInfo title="Add recipe" />
       <PageHeader>
         <MainTitle>Add recipe</MainTitle>

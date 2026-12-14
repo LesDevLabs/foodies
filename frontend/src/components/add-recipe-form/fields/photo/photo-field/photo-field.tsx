@@ -72,6 +72,8 @@ export function PhotoField({ resetSignal }: PhotoFieldProps) {
         )}
       </button>
 
+      {error ? <p className={css.error}>{error}</p> : null}
+
       <button
         type="button"
         className={clsx(css.changeButton, !previewUrl && css.changeButtonHidden)}
@@ -79,8 +81,6 @@ export function PhotoField({ resetSignal }: PhotoFieldProps) {
       >
         Upload another photo
       </button>
-
-      {error ? <p className={css.error}>{error}</p> : null}
     </div>
   );
 }
