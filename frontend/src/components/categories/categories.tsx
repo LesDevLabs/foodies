@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import clsx from 'clsx';
 import { SectionTitle, SubTitle } from '../ui';
 import CategoryCard from '../category-card';
-import css from './сategories.module.css';
+import css from './categories.module.css';
 import { useAppSelector } from '../../hooks/redux-hooks.ts';
 import { selectCategories } from '../../redux/catalog/catalog-selectors.ts';
 
@@ -11,21 +11,21 @@ interface CategoriesProps {
 }
 
 const CATEGORY_IMAGES: Record<string, string> = {
-  beef: '/images/beef.png',
-  breakfast: '/images/breakfast.png',
-  dessert: '/images/desserts.png',
-  lamb: '/images/lamb.png',
-  goat: '/images/goat.png',
-  miscellaneous: '/images/miscellaneous.png',
-  pasta: '/images/pasta.png',
-  pork: '/images/pork.png',
-  seafood: '/images/seafood.png',
-  side: '/images/side.png',
-  starter: '/images/starter.png',
-  chicken: '/images/chicken.png',
-  vegan: '/images/vegan.png',
-  vegetarian: '/images/vegetarian.png',
-  soup: '/images/soup.png',
+  beef: `${import.meta.env.BASE_URL}images/beef.png`,
+  breakfast: `${import.meta.env.BASE_URL}images/breakfast.png`,
+  dessert: `${import.meta.env.BASE_URL}images/desserts.png`,
+  lamb: `${import.meta.env.BASE_URL}images/lamb.png`,
+  goat: `${import.meta.env.BASE_URL}images/goat.png`,
+  miscellaneous: `${import.meta.env.BASE_URL}images/miscellaneous.png`,
+  pasta: `${import.meta.env.BASE_URL}images/pasta.png`,
+  pork: `${import.meta.env.BASE_URL}images/pork.png`,
+  seafood: `${import.meta.env.BASE_URL}images/seafood.png`,
+  side: `${import.meta.env.BASE_URL}images/side.png`,
+  starter: `${import.meta.env.BASE_URL}images/starter.png`,
+  chicken: `${import.meta.env.BASE_URL}images/chicken.png`,
+  vegan: `${import.meta.env.BASE_URL}images/vegan.png`,
+  vegetarian: `${import.meta.env.BASE_URL}images/vegetarian.png`,
+  soup: `${import.meta.env.BASE_URL}images/soup.png`,
 };
 
 const CATEGORY_ORDER: Record<string, number> = {

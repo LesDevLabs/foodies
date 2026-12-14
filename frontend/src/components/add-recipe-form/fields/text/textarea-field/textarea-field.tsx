@@ -56,7 +56,7 @@ export function TextareaField({
         </span>
       </div>
       {error ? (
-        <p className="visually-hidden" id={`${fieldId}-error`}>
+        <p className={css.error} id={`${fieldId}-error`}>
           {error}
         </p>
       ) : null}

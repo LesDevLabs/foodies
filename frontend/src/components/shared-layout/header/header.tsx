@@ -83,13 +83,13 @@ const Header = ({ variant = 'light', isAuthenticated, user }: HeaderProps) => {
 
               <div className={css.mobileImages} aria-hidden="true">
                 <img
-                  src="/images/dish-dessert.png"
+                  src={`${import.meta.env.BASE_URL}images/dish-dessert.png`}
                   alt="dish-dessert"
                   className={css.mobileImageSm}
                 />
 
                 <img
-                  src="/images/beef-wellington.png"
+                  src={`${import.meta.env.BASE_URL}images/beef-wellington.png`}
                   alt="beef-wellington"
                   className={css.mobileImageLg}
                 />

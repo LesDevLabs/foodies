@@ -50,7 +50,10 @@ const Recipes = ({ categoryId, categoryName, onBack }: RecipesProps) => {
     return categories.find((cat) => cat.id === categoryId)?.name || 'Recipes';
   }, [categoryId, categoryName, categories]);
 
+  // isLoggedIn is a dependency: isFavorite in the response depends on the viewer.
   useEffect(() => {
+    let ignore = false;
+
     const fetchRecipes = async () => {
       try {
         const data = await catalogApi.getRecipes({
@@ -60,17 +63,31 @@ const Recipes = ({ categoryId, categoryName, onBack }: RecipesProps) => {
           page,
           limit: 12,
         });
+        if (ignore) return;
 
         setRecipes(data.items);
         setTotalPages(data.totalPages || 1);
       } catch {
+        if (ignore) return;
         toast.error('Failed to fetch recipes');
         setTotalPages(1);
       }
     };
 
     fetchRecipes();
-  }, [categoryId, ingredient, area, page]);
+
+    return () => {
+      ignore = true;
+    };
+  }, [categoryId, ingredient, area, page, isLoggedIn]);
+
+  const handleAuthorClick = (authorId: string) => {
+    if (!isLoggedIn) {
+      toast.error('Please sign in to view the author profile');
+      return;
+    }
+    navigate(`/user/${authorId}`);
+  };
 
   const handleToggleFavorite = async (id: string) => {
     if (!isLoggedIn) {
@@ -152,7 +169,7 @@ const Recipes = ({ categoryId, categoryName, onBack }: RecipesProps) => {
                       recipe={recipe}
                       isFavorite={recipe.isFavorite}
                       onToggleFavorite={(id) => handleToggleFavorite(id)}
-                      onAuthorClick={(id) => navigate(`/user/${id}`)}
+                      onAuthorClick={handleAuthorClick}
                     />
                   </li>
                 ))}

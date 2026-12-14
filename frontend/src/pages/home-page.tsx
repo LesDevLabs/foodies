@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import Hero from '../components/hero';
-import Categories from '../components/сategories';
+import Categories from '../components/categories';
 import { useSearchParams } from 'react-router-dom';
 import Recipes from '../components/recipes';
 import { useAppDispatch } from '../hooks/redux-hooks.ts';

@@ -2,8 +2,11 @@ import clsx from 'clsx';
 import css from './hero.module.css';
 import { Link } from 'react-router-dom';
 import { MainTitle, SubTitle } from '../ui';
+import { useAddRecipeGuard } from '../../hooks/use-add-recipe-guard';
 
 const Hero = () => {
+  const handleAddRecipeClick = useAddRecipeGuard();
+
   return (
     <section className={css.hero}>
       <div className={clsx('container', css.heroContainer)}>
@@ -14,14 +17,14 @@ const Hero = () => {
           tastes of various cuisines.
         </SubTitle>
 
-        <Link to="/recipe/add" className={css.ctaButton}>
+        <Link to="/recipe/add" className={css.ctaButton} onClick={handleAddRecipeClick}>
           ADD RECIPE
         </Link>
       </div>
 
       <div className={css.imagesWrapper}>
-        <img src="/images/dish-dessert.png" alt="Chocolate dessert" className={css.imageSm} />
-        <img src="/images/beef-wellington.png" alt="Beef Wellington" className={css.imageLg} />
+        <img src={`${import.meta.env.BASE_URL}images/dish-dessert.png`} alt="Chocolate dessert" className={css.imageSm} />
+        <img src={`${import.meta.env.BASE_URL}images/beef-wellington.png`} alt="Beef Wellington" className={css.imageLg} />
       </div>
     </section>
   );
