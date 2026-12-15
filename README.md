@@ -144,6 +144,17 @@ TEST_DATABASE_URL="postgresql://foodies:foodies@127.0.0.1:5544/foodies_test?sche
 docker stop foodies-test-pg
 ```
 
+## Deployment
+
+Backend and database run on Render (`render.yaml`), frontend on Vercel (`vercel.json`), images in Cloudinary. All on free plans.
+
+1. **Cloudinary:** sign up at cloudinary.com, copy Cloud name, API Key and API Secret from the dashboard.
+2. **Render:** New → Blueprint → select this repo. It creates `foodies-db` (PostgreSQL) and `foodies-api`, generates `JWT_SECRET`, and asks for `CORS_ORIGIN` (put any placeholder for now) and the three Cloudinary values. Every start applies migrations and the idempotent seed.
+3. **Vercel:** New Project → this repo, Root Directory stays the repo root. Add env `VITE_API_BASE_URL=https://<foodies-api host>.onrender.com/api`, then deploy.
+4. **Render:** set `CORS_ORIGIN` to the Vercel production URL (comma-separated for several origins); the service redeploys.
+
+Free Render services sleep after 15 minutes without traffic; the first request after that takes up to a minute. The free Render database expires 30 days after creation.
+
 ## Quality & Team Conventions
 
 - **Branches:** `main` (production) · `dev` (integration) · `feat/<scope>-<name>` / `fix/<scope>-<name>` / `chore/<name>`

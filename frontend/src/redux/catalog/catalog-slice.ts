@@ -43,11 +43,23 @@ const catalogSlice = createSlice({
         state.isLoading = false;
         state.error = action.payload ?? 'Failed to load categories';
       })
+      .addCase(fetchAreas.pending, (state) => {
+        state.error = null;
+      })
       .addCase(fetchAreas.fulfilled, (state, action) => {
         state.areas = action.payload;
       })
+      .addCase(fetchAreas.rejected, (state, action) => {
+        state.error = action.payload ?? 'Failed to load areas';
+      })
+      .addCase(fetchIngredients.pending, (state) => {
+        state.error = null;
+      })
       .addCase(fetchIngredients.fulfilled, (state, action) => {
         state.ingredients = action.payload;
+      })
+      .addCase(fetchIngredients.rejected, (state, action) => {
+        state.error = action.payload ?? 'Failed to load ingredients';
       })
       .addCase(fetchTestimonials.fulfilled, (state, action) => {
         state.testimonials = action.payload;

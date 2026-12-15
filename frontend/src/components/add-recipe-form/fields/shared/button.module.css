@@ -41,6 +41,10 @@
   }
 }
 
+.iconButtonActive {
+  border-color: var(--color-main);
+}
+
   .outline {
     composes: base;
     height: 48px;
@@ -54,7 +58,11 @@
 
   .primary {
     composes: base;
-    padding: 16px 39px;
+    padding: 14px 32px;
+
+    @media screen and (min-width: 768px) {
+      padding: 16px 39px;
+    }
     border: none;
     background: var(--color-dark);
     color: var(--color-white);

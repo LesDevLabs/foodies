@@ -1,5 +1,5 @@
 .page {
-  padding-block: 32px 64px;
+  padding-block: 48px 64px;
 
   @media screen and (min-width: 768px) {
     padding-block: 48px 100px;
