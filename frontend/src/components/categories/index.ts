@@ -1,1 +1,1 @@
-export { default } from './categories.tsx';
+export { default } from './categories';

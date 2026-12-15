@@ -2,21 +2,22 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import clsx from 'clsx';
 import toast from 'react-hot-toast';
-import { catalogApi } from '../../services/catalog.api';
-import { RecipeItem } from '../../types/api.types';
-import { SectionTitle, SubTitle } from '../ui';
-import { Icon } from '../icon/icon';
-import RecipeCard from '../recipe-card';
-import Pagination from '../pagination';
-import CustomSelect from '../custom-select';
+import { catalogApi } from '@/services/catalog.api';
+import { RecipeItem } from '@/types/api.types';
+import { SectionTitle, SubTitle } from '@/components/ui';
+import { Icon } from '@/components/icon/icon';
+import RecipeCard from '@/components/recipe-card';
+import Pagination from '@/components/pagination';
+import CustomSelect from '@/components/custom-select';
 import css from './recipes.module.css';
-import { useAppSelector } from '../../hooks/redux-hooks.ts';
+import { useAppDispatch, useAppSelector } from '@/hooks/redux-hooks';
+import { openAuthModal } from '@/redux/ui/ui-slice';
 import {
   selectAreaOptions,
   selectCategories,
   selectIngredientOptions,
-} from '../../redux/catalog/catalog-selectors.ts';
-import { selectIsLoggedIn } from '../../redux/auth/auth-selectors.ts';
+} from '@/redux/catalog/catalog-selectors';
+import { selectIsLoggedIn } from '@/redux/auth/auth-selectors';
 
 interface RecipesProps {
   categoryId: string;
@@ -26,6 +27,7 @@ interface RecipesProps {
 
 const Recipes = ({ categoryId, categoryName, onBack }: RecipesProps) => {
   const navigate = useNavigate();
+  const dispatch = useAppDispatch();
 
   const categories = useAppSelector(selectCategories);
   const ingredientOptions = useAppSelector(selectIngredientOptions);
@@ -90,7 +92,7 @@ const Recipes = ({ categoryId, categoryName, onBack }: RecipesProps) => {
 
   const handleAuthorClick = (authorId: string) => {
     if (!isLoggedIn) {
-      toast.error('Please sign in to view the author profile');
+      dispatch(openAuthModal('signIn'));
       return;
     }
     navigate(`/user/${authorId}`);
@@ -98,7 +100,7 @@ const Recipes = ({ categoryId, categoryName, onBack }: RecipesProps) => {
 
   const handleToggleFavorite = async (id: string) => {
     if (!isLoggedIn) {
-      toast.error('Please sign in to add recipes to favorites');
+      dispatch(openAuthModal('signIn'));
       return;
     }
 

@@ -1,7 +1,7 @@
 import clsx from 'clsx';
 import { useFormikContext } from 'formik';
-import { Icon } from '../../../../icon/icon';
-import { AddRecipeFormValues, addRecipeInitialValues } from '../../../add-recipe-form.schema';
+import { Icon } from '@/components/icon/icon';
+import { AddRecipeFormValues, addRecipeInitialValues } from '@/components/add-recipe-form/add-recipe-form.schema';
 import buttonStyles from '../../shared/button.module.css';
 
 const FIELDS = Object.keys(addRecipeInitialValues) as (keyof AddRecipeFormValues)[];

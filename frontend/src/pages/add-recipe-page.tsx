@@ -1,21 +1,21 @@
 import { useEffect } from 'react';
 import toast from 'react-hot-toast';
-import { useAppDispatch, useAppSelector } from '../hooks/redux-hooks';
+import { useAppDispatch, useAppSelector } from '@/hooks/redux-hooks';
 import {
   fetchAreas,
   fetchCategories,
   fetchIngredients,
-} from '../redux/catalog/catalog-operations';
+} from '@/redux/catalog/catalog-operations';
 import {
   selectAreaOptions,
   selectCatalogError,
   selectCategoryOptions,
   selectIngredientOptions,
   selectIngredients,
-} from '../redux/catalog/catalog-selectors';
-import { MainTitle, PageHeader, PathInfo, SubTitle } from '../components/ui';
-import { Loader } from '../components/loader';
-import AddRecipeForm from '../components/add-recipe-form/add-recipe-form.tsx';
+} from '@/redux/catalog/catalog-selectors';
+import { MainTitle, PageHeader, PathInfo, SubTitle } from '@/components/ui';
+import { Loader } from '@/components/loader';
+import AddRecipeForm from '@/components/add-recipe-form/add-recipe-form';
 import clsx from 'clsx';
 import css from './add-recipe-page.module.css';
 

@@ -159,6 +159,10 @@ Free Render services sleep after 15 minutes without traffic; the first request a
 
 - **Branches:** `main` (production) · `dev` (integration) · `feat/<scope>-<name>` / `fix/<scope>-<name>` / `chore/<name>`
 - **Naming:** Lowercase English filenames (`kebab-case`), `camelCase` variables/functions, `PascalCase` classes/types, `UPPER_SNAKE_CASE` constants.
+- **Imports:** use the `@/` alias for modules outside the current folder
+  (`@/components/ui`, `@/hooks/redux-hooks`). Keep `./` for sibling files and
+  CSS modules, and omit `.ts`/`.tsx` extensions from import paths.
+
 - **Verification commands:**
   ```bash
   npm run typecheck:backend

@@ -1,35 +1,35 @@
 import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { ListItems } from '../components/list-items';
-import { ListPagination } from '../components/list-pagination';
-import { Loader } from '../components/loader/loader';
-import { TabsList } from '../components/tabs-list';
-import { MainTitle, PathInfo, SubTitle } from '../components/ui';
-import { UserInfo } from '../components/user-info';
-import { useAppDispatch, useAppSelector } from '../hooks/redux-hooks';
-import { useProfileList } from '../hooks/use-profile-list';
-import { fetchCurrentUser } from '../redux/auth/auth-operations';
-import { selectAuthRefreshFailed, selectAuthUser } from '../redux/auth/auth-selectors';
+import { ListItems } from '@/components/list-items';
+import { ListPagination } from '@/components/list-pagination';
+import { Loader } from '@/components/loader/loader';
+import { TabsList } from '@/components/tabs-list';
+import { MainTitle, PathInfo, SubTitle } from '@/components/ui';
+import { UserInfo } from '@/components/user-info';
+import { useAppDispatch, useAppSelector } from '@/hooks/redux-hooks';
+import { useProfileList } from '@/hooks/use-profile-list';
+import { fetchCurrentUser } from '@/redux/auth/auth-operations';
+import { selectAuthRefreshFailed, selectAuthUser } from '@/redux/auth/auth-selectors';
 import {
   fetchProfile,
   followUser,
   type ProfileError,
   unfollowUser,
   updateAvatar,
-} from '../redux/profile/profile-operations';
+} from '@/redux/profile/profile-operations';
 import {
   selectAvatarUploading,
   selectFollowPendingIds,
   selectProfile,
   selectProfileLoading,
-} from '../redux/profile/profile-selectors';
-import { adjustCounter, resetProfile } from '../redux/profile/profile-slice';
-import { openAuthModal } from '../redux/ui/ui-slice';
-import { profileRecipesApi } from '../services/profile-recipes.api';
-import type { FollowListItem } from '../types/user.types';
-import { extractApiErrorMessage } from '../utils/error-message';
-import { getProfileTabs, resolveTab } from '../utils/profile-tabs';
+} from '@/redux/profile/profile-selectors';
+import { adjustCounter, resetProfile } from '@/redux/profile/profile-slice';
+import { openAuthModal } from '@/redux/ui/ui-slice';
+import { profileRecipesApi } from '@/services/profile-recipes.api';
+import type { FollowListItem } from '@/types/user.types';
+import { extractApiErrorMessage } from '@/utils/error-message';
+import { getProfileTabs, resolveTab } from '@/utils/profile-tabs';
 import css from './user-page.module.css';
 
 const OBJECT_ID = /^[a-f0-9]{24}$/i;
@@ -148,33 +148,22 @@ export default function UserPage() {
   };
 
   const getFollowState = (card: FollowListItem) => {
-    if (card.id === authUserId) {
-      // Only on another user's Followers tab: the own card unfollows the profile owner.
-      return { isFollowing: Boolean(profile?.isFollowing), canToggle: !isOwn };
-    }
-    return { isFollowing: card.isFollowing, canToggle: true };
+    // The viewer's own card (another user's Followers tab) has no button:
+    // following that profile is done with the button under the avatar.
+    return { isFollowing: card.isFollowing, canToggle: card.id !== authUserId };
   };
 
   const isFollowPending = (userId: string) => followPendingIds.includes(userId);
 
-  // The own card on another user's Followers tab follows or unfollows the profile owner.
-  const getFollowTarget = (cardId: string) =>
-    cardId === authUserId && profile ? profile.id : cardId;
-
-  const isCardPending = (cardId: string) => isFollowPending(getFollowTarget(cardId));
-
   const handleToggleFollow = async (card: FollowListItem) => {
-    if (!profile) return;
-    const isOwnCard = card.id === authUserId;
-    const targetId = getFollowTarget(card.id);
-    if (isFollowPending(targetId)) return;
-    const { isFollowing } = getFollowState(card);
-    const result = await dispatch(isFollowing ? unfollowUser(targetId) : followUser(targetId));
+    if (!profile || card.id === authUserId || isFollowPending(card.id)) return;
+    const { isFollowing } = card;
+    const result = await dispatch(isFollowing ? unfollowUser(card.id) : followUser(card.id));
     if (followUser.rejected.match(result) || unfollowUser.rejected.match(result)) {
       toast.error(result.payload ?? 'Request failed');
       return;
     }
-    if (isOwnCard || tab.id === 'following') {
+    if (tab.id === 'following') {
       reload();
     } else {
       updateUser(card.id, { isFollowing: !isFollowing });
@@ -296,7 +285,7 @@ export default function UserPage() {
                 emptyText={tab.emptyText}
                 getFollowState={getFollowState}
                 onToggleFollow={handleToggleFollow}
-                isPending={isCardPending}
+                isPending={isFollowPending}
               />
             )}
           </div>
