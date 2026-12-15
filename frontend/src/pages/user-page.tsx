@@ -148,33 +148,22 @@ export default function UserPage() {
   };
 
   const getFollowState = (card: FollowListItem) => {
-    if (card.id === authUserId) {
-      // Only on another user's Followers tab: the own card unfollows the profile owner.
-      return { isFollowing: Boolean(profile?.isFollowing), canToggle: !isOwn };
-    }
-    return { isFollowing: card.isFollowing, canToggle: true };
+    // The viewer's own card (another user's Followers tab) has no button:
+    // following that profile is done with the button under the avatar.
+    return { isFollowing: card.isFollowing, canToggle: card.id !== authUserId };
   };
 
   const isFollowPending = (userId: string) => followPendingIds.includes(userId);
 
-  // The own card on another user's Followers tab follows or unfollows the profile owner.
-  const getFollowTarget = (cardId: string) =>
-    cardId === authUserId && profile ? profile.id : cardId;
-
-  const isCardPending = (cardId: string) => isFollowPending(getFollowTarget(cardId));
-
   const handleToggleFollow = async (card: FollowListItem) => {
-    if (!profile) return;
-    const isOwnCard = card.id === authUserId;
-    const targetId = getFollowTarget(card.id);
-    if (isFollowPending(targetId)) return;
-    const { isFollowing } = getFollowState(card);
-    const result = await dispatch(isFollowing ? unfollowUser(targetId) : followUser(targetId));
+    if (!profile || card.id === authUserId || isFollowPending(card.id)) return;
+    const { isFollowing } = card;
+    const result = await dispatch(isFollowing ? unfollowUser(card.id) : followUser(card.id));
     if (followUser.rejected.match(result) || unfollowUser.rejected.match(result)) {
       toast.error(result.payload ?? 'Request failed');
       return;
     }
-    if (isOwnCard || tab.id === 'following') {
+    if (tab.id === 'following') {
       reload();
     } else {
       updateUser(card.id, { isFollowing: !isFollowing });
@@ -296,7 +285,7 @@ export default function UserPage() {
                 emptyText={tab.emptyText}
                 getFollowState={getFollowState}
                 onToggleFollow={handleToggleFollow}
-                isPending={isCardPending}
+                isPending={isFollowPending}
               />
             )}
           </div>
