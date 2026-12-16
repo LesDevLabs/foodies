@@ -19,12 +19,36 @@ export default function HomePage() {
   const selectedCategoryName = searchParams.get('categoryName') ?? undefined;
   const sectionRef = useRef<HTMLDivElement>(null);
   const scrollOnCommitRef = useRef(false);
+  const testimonialsRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     dispatch(fetchCategories());
+  }, [dispatch]);
+
+  useEffect(() => {
+    if (!selectedCategoryId) return;
+
     dispatch(fetchIngredients());
     dispatch(fetchAreas());
-    dispatch(fetchTestimonials());
+  }, [dispatch, selectedCategoryId]);
+
+  useEffect(() => {
+    const node = testimonialsRef.current;
+    if (!node) return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+
+        dispatch(fetchTestimonials());
+        observer.disconnect();
+      },
+      { rootMargin: '300px' },
+    );
+
+    observer.observe(node);
+
+    return () => observer.disconnect();
   }, [dispatch]);
 
   // setSearchParams commits in a startTransition: scrolling in the handler runs before Recipes mount.
@@ -60,7 +84,9 @@ export default function HomePage() {
         )}
       </div>
 
-      <Testimonials />
+      <div ref={testimonialsRef}>
+        <Testimonials />
+      </div>
     </>
   );
 }
