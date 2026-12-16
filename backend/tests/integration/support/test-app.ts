@@ -1,5 +1,6 @@
 import { randomBytes, randomUUID } from 'node:crypto';
 import { Application } from 'express';
+import { Logger as PinoLogger } from 'pino';
 import request from 'supertest';
 import { createApp } from '../../../src/app';
 import { createContainer } from '../../../src/config/container';
@@ -95,9 +96,9 @@ export const PNG_UPLOAD: UploadFile = {
   contentType: 'image/png',
 };
 
-export function buildTestApp(): TestApp {
+export function buildTestApp(pinoLogger?: PinoLogger): TestApp {
   const storage = new FakeStorageService();
-  const app = createApp(createContainer({ storageService: storage }));
+  const app = createApp(createContainer({ storageService: storage }), pinoLogger);
 
   return { app, storage };
 }

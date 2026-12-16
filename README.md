@@ -6,7 +6,7 @@ A fullstack culinary recipe-sharing platform where users can discover recipes by
 
 - **Monorepo:** npm Workspaces (`backend/`, `frontend/`)
 - **Language:** TypeScript (strict mode)
-- **Backend:** Node.js, Express 5, Prisma ORM, PostgreSQL, Zod, JWT, Bcrypt, Multer, Cloudinary, Swagger (OpenAPI 3.0)
+- **Backend:** Node.js, Express 5, Prisma ORM, PostgreSQL, Zod, JWT, Bcrypt, Multer, Cloudinary, Pino, Swagger (OpenAPI 3.0)
 - **Frontend:** React, Vite, Redux Toolkit, Formik + Yup *(scaffolded in task F-03)*
 - **Infrastructure:** Docker Compose (local PostgreSQL 16), GitHub Actions CI
 
@@ -125,6 +125,14 @@ All three endpoints require `Authorization: Bearer <token>`.
 Malformed user ids return 400; unknown users return 404. Credentials are never included in profile responses.
 
 Avatar uploads use `multipart/form-data` with one file in the `avatar` field: JPEG, PNG or WebP, up to 5 MB. The caller is always the owner. Cloudinary credentials are required (503 if missing, 502 if the provider rejects the upload). Each upload gets a unique asset id; failed database writes trigger cleanup of the new image. After a successful update, the previous avatar is deleted only if it belongs to this user's managed Cloudinary avatar folder. Cleanup failures are logged without undoing a successful update.
+
+## Logging
+
+The backend logs through [pino](https://getpino.io): readable lines in development, JSON on stdout in production, nothing in tests. `LOG_LEVEL` (`trace`, `debug`, `info`, `warn`, `error`, `fatal`, `silent`) overrides the default, which is `debug` in development, `info` in production and `silent` in tests. An unknown level stops the server at startup. Readable output needs the `pino-pretty` dev dependency, so deployments must set `NODE_ENV=production`.
+
+- **Requests:** every completed request is one line with method, URL, status, response time and `reqId`. 5xx is `error`, 4xx is `warn`, the rest is `info`. Successful `GET /api/health` is `debug`, so production hides it; a failed one is `error` and one the client gave up on is `info`.
+- **Request id:** the server generates it for every request and returns it in `X-Request-Id`. An incoming `X-Request-Id` is ignored. Unhandled errors are logged once, with the stack and the same `reqId`.
+- **Privacy:** headers and bodies are never logged. Only the query parameters in `LOGGED_QUERY_PARAMS` appear in the URL; add new non-sensitive ones there.
 
 ## Testing
 

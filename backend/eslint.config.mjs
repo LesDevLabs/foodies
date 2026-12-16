@@ -20,7 +20,7 @@ export default tseslint.config(
     },
   },
   {
-    files: ['src/infrastructure/logging/**/*.ts', 'prisma/seed.ts'],
+    files: ['prisma/seed.ts'],
     rules: {
       'no-console': 'off',
     },
