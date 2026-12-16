@@ -3,11 +3,10 @@ import { NextFunction, Request, Response } from 'express';
 import { ZodError } from 'zod';
 import { ENV } from '../../config/env';
 import { AppError } from '../../domain/errors/app-error';
-import { logger } from '../../infrastructure/logging/logger';
 
 export function errorHandlerMiddleware(
   error: unknown,
-  _req: Request,
+  req: Request,
   res: Response,
   _next: NextFunction,
 ): void {
@@ -54,7 +53,7 @@ export function errorHandlerMiddleware(
     }
   }
 
-  logger.error('Unhandled application error', error);
+  req.log.error({ err: error }, 'Unhandled application error');
 
   res.status(500).json({
     status: 'error',
