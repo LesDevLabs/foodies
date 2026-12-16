@@ -3,12 +3,21 @@ import { ENV } from './config/env';
 import { prismaClient } from './infrastructure/database/prisma-client';
 import { logger } from './infrastructure/logging/logger';
 
+function exitOnStartupFailure(error: unknown): never {
+  logger.error('Failed to start server', error);
+  process.exit(1);
+}
+
 async function startServer(): Promise<void> {
   await prismaClient.$connect();
   logger.info('Connected to PostgreSQL');
 
   const app = createApp();
-  const server = app.listen(ENV.PORT, () => {
+  const server = app.listen(ENV.PORT, (error) => {
+    if (error) {
+      exitOnStartupFailure(error);
+    }
+
     logger.info(`Foodies API running on http://localhost:${ENV.PORT}`);
     logger.info(`Swagger docs available at http://localhost:${ENV.PORT}/api/docs`);
   });
@@ -26,7 +35,4 @@ async function startServer(): Promise<void> {
   process.on('SIGTERM', () => void shutdown('SIGTERM'));
 }
 
-startServer().catch((error) => {
-  logger.error('Failed to start server', error);
-  process.exit(1);
-});
+startServer().catch(exitOnStartupFailure);
