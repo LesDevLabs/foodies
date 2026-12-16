@@ -83,7 +83,7 @@ export interface ContainerOverrides {
 
 export function createContainer(overrides: ContainerOverrides = {}): AppContainer {
   // Infrastructure adapters
-  const healthRepository = new PrismaHealthRepository(prismaClient);
+  const healthRepository = new PrismaHealthRepository(prismaClient, logger);
   const userRepository = new PrismaUserRepository(prismaClient);
   const catalogRepository = new PrismaCatalogRepository(prismaClient);
   const recipeRepository = new PrismaRecipeRepository(prismaClient);
