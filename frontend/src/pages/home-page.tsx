@@ -3,7 +3,7 @@ import Hero from '@/components/hero';
 import Categories from '@/components/categories';
 import { useSearchParams } from 'react-router-dom';
 import Recipes from '@/components/recipes';
-import { useAppDispatch } from '@/hooks/redux-hooks';
+import { useAppDispatch, useAppSelector } from '@/hooks/redux-hooks';
 import {
   fetchAreas,
   fetchCategories,
@@ -11,6 +11,7 @@ import {
   fetchTestimonials,
 } from '@/redux/catalog/catalog-operations';
 import Testimonials from '@/components/testimonials';
+import { selectCategories } from '@/redux/catalog/catalog-selectors';
 
 export default function HomePage() {
   const dispatch = useAppDispatch();
@@ -20,6 +21,8 @@ export default function HomePage() {
   const sectionRef = useRef<HTMLDivElement>(null);
   const scrollOnCommitRef = useRef(false);
   const testimonialsRef = useRef<HTMLDivElement>(null);
+  const categories = useAppSelector(selectCategories);
+
 
   useEffect(() => {
     dispatch(fetchCategories());
@@ -33,6 +36,8 @@ export default function HomePage() {
   }, [dispatch, selectedCategoryId]);
 
   useEffect(() => {
+    if (!categories.length) return;
+
     const node = testimonialsRef.current;
     if (!node) return;
 
