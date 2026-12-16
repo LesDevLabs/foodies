@@ -1,8 +1,7 @@
-import { useEffect, useLayoutEffect, useRef } from 'react';
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef } from 'react';
 import Hero from '@/components/hero';
 import Categories from '@/components/categories';
 import { useSearchParams } from 'react-router-dom';
-import Recipes from '@/components/recipes';
 import { useAppDispatch, useAppSelector } from '@/hooks/redux-hooks';
 import {
   fetchAreas,
@@ -12,6 +11,9 @@ import {
 } from '@/redux/catalog/catalog-operations';
 import Testimonials from '@/components/testimonials';
 import { selectCategories } from '@/redux/catalog/catalog-selectors';
+import { Loader } from '@/components/loader';
+
+const Recipes = lazy(() => import('@/components/recipes'));
 
 export default function HomePage() {
   const dispatch = useAppDispatch();
@@ -78,12 +80,15 @@ export default function HomePage() {
 
       <div ref={sectionRef}>
         {selectedCategoryId ? (
-          <Recipes
-            key={selectedCategoryId}
-            categoryId={selectedCategoryId}
-            categoryName={selectedCategoryName}
-            onBack={handleBackToCategories}
-          />
+            <Suspense fallback={<Loader label="Loading recipes..." />}>
+              <Recipes
+                key={selectedCategoryId}
+                categoryId={selectedCategoryId}
+                categoryName={selectedCategoryName}
+                onBack={handleBackToCategories}
+              />
+            </Suspense>
+
         ) : (
           <Categories onSelectCategory={handleSelectCategory} />
         )}
