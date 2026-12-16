@@ -54,7 +54,7 @@ export default function HomePage() {
     observer.observe(node);
 
     return () => observer.disconnect();
-  }, [dispatch]);
+  }, [dispatch, categories.length]);
 
   // setSearchParams commits in a startTransition: scrolling in the handler runs before Recipes mount.
   useLayoutEffect(() => {
