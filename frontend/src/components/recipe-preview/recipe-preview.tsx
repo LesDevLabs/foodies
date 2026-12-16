@@ -13,7 +13,13 @@ export function RecipePreview({ recipe, onDelete, isDeleting }: RecipePreviewPro
   return (
     <article className={css.card}>
       {recipe.thumb ? (
-        <img className={css.image} src={recipe.thumb} alt={recipe.title} loading="lazy" />
+        <img
+          className={css.image}
+          src={recipe.thumb}
+          alt={recipe.title}
+          loading="lazy"
+          decoding="async"
+        />
       ) : (
         <div className={css.image} aria-hidden="true" />
       )}

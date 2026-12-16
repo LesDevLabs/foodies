@@ -14,7 +14,16 @@ const RecipeMainInfo = ({ recipe, onAuthorClick, children }: RecipeMainInfoProps
   return (
     <div className={css.wrapper}>
       <div className={css.imageWrapper}>
-        {thumb && <img src={thumb} alt={title} className={css.image} />}
+        {thumb && (
+          <img
+            src={thumb}
+            alt={title}
+            className={css.image}
+            loading="eager"
+            fetchPriority="high"
+            decoding="async"
+          />
+        )}
       </div>
 
       <div className={css.content}>
@@ -30,7 +39,13 @@ const RecipeMainInfo = ({ recipe, onAuthorClick, children }: RecipeMainInfoProps
 
           <button type="button" className={css.authorBtn} onClick={() => onAuthorClick(owner.id)}>
             {owner.avatar ? (
-              <img src={owner.avatar} alt={owner.name} className={css.avatar} />
+              <img
+                src={owner.avatar}
+                alt={owner.name}
+                className={css.avatar}
+                loading="eager"
+                decoding="async"
+              />
             ) : (
               <span className={css.avatarPlaceholder}>{owner.name[0]?.toUpperCase()}</span>
             )}

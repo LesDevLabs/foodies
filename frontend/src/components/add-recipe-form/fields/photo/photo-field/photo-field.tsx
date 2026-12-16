@@ -63,7 +63,7 @@ export function PhotoField({ resetSignal }: PhotoFieldProps) {
         aria-label={previewUrl ? 'Replace recipe photo' : 'Upload recipe photo'}
       >
         {previewUrl ? (
-          <img className={css.preview} src={previewUrl} alt="" />
+          <img className={css.preview} src={previewUrl} alt="" decoding="async" />
         ) : (
           <span className={css.placeholder}>
             <Icon className={css.icon} name="icon-upload-photo" />

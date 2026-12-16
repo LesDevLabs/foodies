@@ -50,7 +50,13 @@ const UserBar = ({ user }: UserBarProps) => {
       >
         <span className={css.avatar}>
           {user.avatar ? (
-            <img src={user.avatar} alt={user.name} className={css.avatarImg} />
+            <img
+              src={user.avatar}
+              alt={user.name}
+              className={css.avatarImg}
+              loading="eager"
+              decoding="async"
+            />
           ) : (
             <span className={css.avatarFallback}>{initial}</span>
           )}
