@@ -22,7 +22,15 @@ const RecipeCard = ({
   return (
     <article className={css.card}>
       <Link to={`/recipe/${id}`} className={css.imageWrapper}>
-        {thumb && <img src={thumb} alt={title} className={css.image} loading="lazy" />}
+        {thumb && (
+          <img
+            src={thumb}
+            alt={title}
+            className={css.image}
+            loading="lazy"
+            decoding="async"
+          />
+        )}
       </Link>
 
       <div className={css.content}>
@@ -33,7 +41,13 @@ const RecipeCard = ({
       <div className={css.footer}>
         <button type="button" className={css.authorBtn} onClick={() => onAuthorClick(owner.id)}>
           {owner.avatar ? (
-            <img src={owner.avatar} alt={owner.name} className={css.avatar} />
+            <img
+              src={owner.avatar}
+              alt={owner.name}
+              className={css.avatar}
+              loading="lazy"
+              decoding="async"
+            />
           ) : (
             <span className={css.avatarPlaceholder}>{owner.name[0]?.toUpperCase()}</span>
           )}

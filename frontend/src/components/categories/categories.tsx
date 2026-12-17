@@ -10,24 +10,6 @@ interface CategoriesProps {
   onSelectCategory: (id: string) => void;
 }
 
-const CATEGORY_IMAGES: Record<string, string> = {
-  beef: `${import.meta.env.BASE_URL}images/beef.png`,
-  breakfast: `${import.meta.env.BASE_URL}images/breakfast.png`,
-  dessert: `${import.meta.env.BASE_URL}images/desserts.png`,
-  lamb: `${import.meta.env.BASE_URL}images/lamb.png`,
-  goat: `${import.meta.env.BASE_URL}images/goat.png`,
-  miscellaneous: `${import.meta.env.BASE_URL}images/miscellaneous.png`,
-  pasta: `${import.meta.env.BASE_URL}images/pasta.png`,
-  pork: `${import.meta.env.BASE_URL}images/pork.png`,
-  seafood: `${import.meta.env.BASE_URL}images/seafood.png`,
-  side: `${import.meta.env.BASE_URL}images/side.png`,
-  starter: `${import.meta.env.BASE_URL}images/starter.png`,
-  chicken: `${import.meta.env.BASE_URL}images/chicken.png`,
-  vegan: `${import.meta.env.BASE_URL}images/vegan.png`,
-  vegetarian: `${import.meta.env.BASE_URL}images/vegetarian.png`,
-  soup: `${import.meta.env.BASE_URL}images/soup.png`,
-};
-
 const CATEGORY_ORDER: Record<string, number> = {
   beef: 1,
   breakfast: 2,
@@ -79,7 +61,6 @@ const Categories = ({ onSelectCategory }: CategoriesProps) => {
             <CategoryCard
               id={category.id}
               name={category.name}
-              image={CATEGORY_IMAGES[category.name.toLowerCase()]}
               onSelect={onSelectCategory}
             />
           </li>

@@ -1,17 +1,17 @@
 import { Icon } from '@/components/icon/icon';
 import css from './category-card.module.css';
+import { CategoryPicture } from '@/components/category-card/category-picture';
 
 interface CategoryCardProps {
   id: string;
   name: string;
-  image?: string;
-  onSelect: (categoryName: string) => void;
-}
+  onSelect: (categoryId: string) => void;
+};
 
-const CategoryCard = ({ id, name, image, onSelect }: CategoryCardProps) => {
+const CategoryCard = ({ id, name, onSelect }: CategoryCardProps) => {
   return (
     <article className={css.card} onClick={() => onSelect(id)}>
-      {image && <img src={image} alt={name} className={css.image} loading="lazy" />}
+      {name && <CategoryPicture name={name} />}
 
       <div className={css.footer}>
         <span className={css.badge}>{name}</span>

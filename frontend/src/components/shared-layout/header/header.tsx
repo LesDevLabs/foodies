@@ -9,6 +9,7 @@ import UserBar from '@/components/shared-layout/user-bar';
 import AuthBar from '@/components/shared-layout/auth-bar';
 import { Icon } from '@/components/icon/icon';
 import css from './header.module.css';
+import { HeroPicture } from '@/components/hero/hero-picture';
 
 export interface UserData {
   id: string;
@@ -81,21 +82,22 @@ const Header = ({ variant = 'light', isAuthenticated, user }: HeaderProps) => {
             <div className={css.mobileMenuBody}>
               <Nav variant="dark" isMobile onNavigate={() => setIsMobileMenuOpen(false)} />
 
-              <div className={css.mobileImages} aria-hidden="true">
-                <img
-                  src={`${import.meta.env.BASE_URL}images/dish-dessert.png`}
-                  alt="dish-dessert"
-                  className={css.mobileImageSm}
-                />
-
-                <img
-                  src={`${import.meta.env.BASE_URL}images/beef-wellington.png`}
-                  alt="beef-wellington"
-                  className={css.mobileImageLg}
-                />
+              {isMobileMenuOpen && (
+                <div className={css.mobileImages} aria-hidden="true">
+                  <HeroPicture
+                    name="dessert"
+                    className={css.mobileImageSm}
+                    loading="lazy"
+                  />
+                  <HeroPicture
+                    name="beef"
+                    className={css.mobileImageLg}
+                    loading="lazy"
+                  />
+                </div>
+              )}
               </div>
             </div>
-          </div>
         </div>
       )}
     </header>

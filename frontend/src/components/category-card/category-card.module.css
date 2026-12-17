@@ -27,18 +27,9 @@
   pointer-events: none;
 }
 
-.image {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transition: transform 0.35s ease;
-}
-
-.card:hover .image,
-.card:focus-visible .image {
-  transform: scale(1.05);
+.card:hover,
+.card:focus-within {
+  --category-image-scale: 1.05;
 }
 
 .footer {

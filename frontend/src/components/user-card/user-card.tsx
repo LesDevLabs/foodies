@@ -15,7 +15,13 @@ export function UserCard({ user, isFollowing, onToggleFollow, isPending }: UserC
   return (
     <article className={css.card}>
       <div className={css.info}>
-        <img className={css.avatar} src={user.avatar ?? DEFAULT_AVATAR} alt={user.name} />
+        <img
+          className={css.avatar}
+          src={user.avatar ?? DEFAULT_AVATAR}
+          alt={user.name}
+          loading="lazy"
+          decoding="async"
+        />
         <div className={css.details}>
           <h3 className={css.name}>{user.name}</h3>
           <p className={css.recipes}>Own recipes: {user.recipesCount}</p>
@@ -36,7 +42,13 @@ export function UserCard({ user, isFollowing, onToggleFollow, isPending }: UserC
           <li key={recipe.id} className={css.thumbItem}>
             <Link to={`/recipe/${recipe.id}`}>
               {recipe.thumb ? (
-                <img className={css.thumb} src={recipe.thumb} alt={recipe.title} loading="lazy" />
+                <img
+                  className={css.thumb}
+                  src={recipe.thumb}
+                  alt={recipe.title}
+                  loading="lazy"
+                  decoding="async"
+                />
               ) : (
                 <span className={css.thumb} aria-label={recipe.title} />
               )}

@@ -14,7 +14,15 @@ export function IngredientCard({ ingredient, measure, onRemove }: IngredientCard
   return (
     <li className={css.card}>
       <div className={css.thumb}>
-        {ingredient?.img ? <img className={css.image} src={ingredient.img} alt={name} /> : null}
+        {ingredient?.img ? (
+          <img
+            className={css.image}
+            src={ingredient.img}
+            alt={name}
+            loading="lazy"
+            decoding="async"
+          />
+        ) : null}
       </div>
       <div className={css.info}>
         <span className={css.name} title={name}>

@@ -2,6 +2,7 @@ import clsx from 'clsx';
 import css from './hero.module.css';
 import { Link } from 'react-router-dom';
 import { MainTitle, SubTitle } from '@/components/ui';
+import { HeroPicture } from '@/components/hero/hero-picture';
 import { useAddRecipeGuard } from '@/hooks/use-add-recipe-guard';
 
 const Hero = () => {
@@ -23,8 +24,8 @@ const Hero = () => {
       </div>
 
       <div className={css.imagesWrapper}>
-        <img src={`${import.meta.env.BASE_URL}images/dish-dessert.png`} alt="Chocolate dessert" className={css.imageSm} />
-        <img src={`${import.meta.env.BASE_URL}images/beef-wellington.png`} alt="Beef Wellington" className={css.imageLg} />
+        <HeroPicture name="dessert" className={css.imageSm} loading="eager" fetchPriority="high" />
+        <HeroPicture name="beef" className={css.imageLg} loading="eager" fetchPriority="high" />
       </div>
     </section>
   );

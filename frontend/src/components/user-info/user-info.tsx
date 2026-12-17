@@ -45,7 +45,13 @@ export function UserInfo({ profile, isOwn, onAvatarSelect, isAvatarUploading }: 
   return (
     <div className={css.card}>
       <div className={css.avatarWrap}>
-        <img className={css.avatar} src={profile.avatar ?? DEFAULT_AVATAR} alt={profile.name} />
+        <img
+          className={css.avatar}
+          src={profile.avatar ?? DEFAULT_AVATAR}
+          alt={profile.name}
+          loading="eager"
+          decoding="async"
+        />
         {isOwn && (
           <>
             <button

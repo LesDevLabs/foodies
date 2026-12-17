@@ -1,7 +1,13 @@
-import { useId } from 'react';
+import { lazy, Suspense, useId } from 'react';
 import styles from '../auth-form/auth-form.module.css';
 import { Modal } from '@/components/modal/modal';
-import { SignInForm } from '@/components/sign-in-modal/sign-in-form';
+import { Loader } from '@/components/loader';
+
+const SignInForm = lazy(() =>
+  import('@/components/sign-in-modal/sign-in-form').then((m) => ({
+    default: m.SignInForm,
+  })),
+);
 
 interface SignInModalProps {
   onClose: () => void;
@@ -16,7 +22,11 @@ export function SignInModal({ onClose, onSwitchToSignUp }: SignInModalProps) {
       <h2 id={titleId} className={styles.title}>
         Sign in
       </h2>
-      <SignInForm onSwitchToSignUp={onSwitchToSignUp} />
+      <Suspense
+        fallback={<Loader className={styles.formLoader} label="Loading sign in form..." />}
+      >
+        <SignInForm onSwitchToSignUp={onSwitchToSignUp} />
+      </Suspense>
     </Modal>
   );
 }

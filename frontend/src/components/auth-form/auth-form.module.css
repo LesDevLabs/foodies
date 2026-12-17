@@ -17,6 +17,10 @@
   width: 100%;
 }
 
+.formLoader {
+  padding-block: 32px;
+}
+
 .fields {
   display: flex;
   flex-direction: column;
