@@ -5,7 +5,6 @@ import CategoryCard from '@/components/category-card';
 import css from './categories.module.css';
 import { useAppSelector } from '@/hooks/redux-hooks';
 import { selectCategories } from '@/redux/catalog/catalog-selectors';
-import { getCategoryImageName } from '@/components/category-card/category-picture/category-images';
 
 interface CategoriesProps {
   onSelectCategory: (id: string) => void;
@@ -62,7 +61,6 @@ const Categories = ({ onSelectCategory }: CategoriesProps) => {
             <CategoryCard
               id={category.id}
               name={category.name}
-              imageKey={getCategoryImageName(category.name)}
               onSelect={onSelectCategory}
             />
           </li>

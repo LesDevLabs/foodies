@@ -1,24 +1,28 @@
 import { useState } from 'react';
 import clsx from 'clsx';
-import {
-  CATEGORY_IMAGES,
-  type CategoryImageName,
-} from '@/components/category-card/category-picture/category-images';
 import css from './category-picture.module.css';
 
 interface CategoryPictureProps {
-  name: CategoryImageName;
+  name: string;
   className?: string;
 }
 
 type ImageStatus = 'loading' | 'loaded' | 'error';
 
+const toSlug = (name: string) =>
+  name.trim().toLowerCase().replace(/\s+/g, '-');
+
+const toAlt = (name: string) =>
+  `${name.charAt(0).toUpperCase()}${name.slice(1).toLowerCase()} category`;
+
 export function CategoryPicture({ name, className }: CategoryPictureProps) {
   const [status, setStatus] = useState<ImageStatus>('loading');
-  const image = CATEGORY_IMAGES[name];
+
+  const file = toSlug(name);
+  const alt = toAlt(name);
 
   const src = (density: '1x' | '2x', ext: string) =>
-    `${import.meta.env.BASE_URL}images/categories/${image.file}-${density}.${ext}`;
+    `${import.meta.env.BASE_URL}images/categories/${file}-${density}.${ext}`;
 
   const srcSet = (ext: string) =>
     `${src('1x', ext)} 1x, ${src('2x', ext)} 2x`;
@@ -40,9 +44,9 @@ export function CategoryPicture({ name, className }: CategoryPictureProps) {
         <source type="image/webp" srcSet={srcSet('webp')} />
         <img
           src={src('1x', 'png')}
-          alt={image.alt}
-          width={image.width}
-          height={image.height}
+          alt={alt}
+          width={640}
+          height={400}
           loading="lazy"
           decoding="async"
           className={clsx(css.image, status === 'loaded' && css.imageLoaded)}
